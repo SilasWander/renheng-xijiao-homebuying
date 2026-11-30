@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="仁恒西郊购房流程：供买方与中介核对签约、组合贷、过户、交房、验房及沟通纪要的协作清单。">
+  <meta name="description" content="仁恒西郊购房流程：供买方与链家经纪人核对签约、组合贷、过户、交房、验房及沟通纪要的协作清单。">
   <meta name="theme-color" content="#f3f6f1">
   <title>仁恒西郊购房流程</title>
   <link rel="preload" href="assets/forest.jpg" as="image">
@@ -44,7 +44,7 @@
       <div class="hero-copy">
         <p class="eyebrow">TRANSACTION CHECKLIST</p>
         <h1 id="hero-title">仁恒西郊<br>购房流程</h1>
-        <p class="hero-intro">与中介核对每个环节、材料和风险点，发现问题就记录在沟通纪要。</p>
+        <p class="hero-intro">与链家经纪人核对每个环节、材料和风险点，发现问题就记录在沟通纪要。</p>
         <div class="hero-actions">
           <a class="button" href="#journey">查看交易路线</a>
           <a class="button button-secondary" href="#signing">签约前检查</a>
@@ -66,7 +66,7 @@
     <section class="section container" id="journey" aria-labelledby="journey-title">
       <div class="section-heading reveal">
         <h2 id="journey-title">交易路线，双方一起核对</h2>
-        <p>选择任意环节查看材料、动作和风险点。请中介补充遗漏，确认后标记进度。</p>
+        <p>选择任意环节查看材料、动作和风险点。请链家经纪人补充遗漏，确认后标记进度。</p>
       </div>
       <div class="journey-layout reveal">
         <div class="step-nav" id="step-nav" role="tablist" aria-label="交易环节"></div>
@@ -78,7 +78,7 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2 id="signing-title">签约检查，逐项确认</h2>
-          <p>先确认，再签字付款。中介可直接勾选，修改仅保存在当前设备。</p>
+          <p>先确认，再签字付款。链家经纪人可直接勾选，修改仅保存在当前设备。</p>
         </div>
         <div class="checklist-layout reveal">
           <figure class="side-figure">
@@ -191,11 +191,44 @@
       </div>
     </section>
 
+    <section class="section container custom-section" id="custom-checks" aria-labelledby="custom-title">
+      <div class="section-heading reveal">
+        <h2 id="custom-title">自定义检查，想到就补上</h2>
+        <p>把临时想到的设备、材料或确认事项加进来，同样支持勾选、删除、纪要和同步码。</p>
+      </div>
+      <div class="custom-layout reveal">
+        <div class="custom-example">
+          <h3>例如：验收垃圾处理器是否可用</h3>
+          <p>通电运行，检查研磨、排水、异响、漏水和复位情况。任何其他临时事项也可以按同样方式添加。</p>
+        </div>
+        <div class="custom-workspace">
+          <div class="checklist-toolbar">
+            <div class="progress-copy"><strong id="custom-count">0 / 0</strong><span>已完成</span></div>
+          </div>
+          <form id="custom-check-form" novalidate>
+            <div class="custom-form-grid">
+              <div>
+                <label class="field-label" for="custom-check-title">检查事项</label>
+                <input id="custom-check-title" type="text" maxlength="120" placeholder="例如：验收垃圾处理器是否可用" required>
+              </div>
+              <div>
+                <label class="field-label" for="custom-check-note">检查说明（可选）</label>
+                <input id="custom-check-note" type="text" maxlength="240" placeholder="通电运行，检查研磨、排水、异响、漏水和复位情况">
+              </div>
+            </div>
+            <p class="form-error" id="custom-check-error" role="alert" hidden></p>
+            <button class="button" type="submit">添加检查事项</button>
+          </form>
+          <div class="custom-check-list" id="custom-check-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="section collaboration-section" id="collaboration" aria-labelledby="collaboration-title">
       <div class="container">
         <div class="section-heading reveal">
-          <h2 id="collaboration-title">与中介同步，不留口头遗漏</h2>
-          <p>中介可勾选并留言。生成纪要或同步码后私下发回，页面不会自动上传任何内容。</p>
+          <h2 id="collaboration-title">与链家经纪人同步，不留口头遗漏</h2>
+          <p>链家经纪人可勾选并留言。生成纪要或同步码后私下发回，页面不会自动上传任何内容。</p>
         </div>
         <div class="collaboration-layout reveal">
           <div class="comment-panel">
@@ -203,7 +236,7 @@
             <form id="comment-form" novalidate>
               <label class="field-label" for="comment-author">留言身份</label>
               <select id="comment-author">
-                <option value="中介">中介</option>
+                <option value="链家经纪人">链家经纪人</option>
                 <option value="买方">买方</option>
                 <option value="卖方">卖方</option>
               </select>
@@ -241,7 +274,7 @@
 
     <section class="section container final-section reveal" aria-labelledby="final-title">
       <div>
-        <h2 id="final-title">请中介确认这五件事</h2>
+        <h2 id="final-title">请链家经纪人确认这五件事</h2>
         <p>请链家与经办银行给出明确答案，并写进合同、正式服务单或上方沟通纪要。</p>
       </div>
       <ol class="final-questions">

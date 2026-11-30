@@ -159,13 +159,14 @@ const benefits = [
   { group: 'after', title: '物业交割 损失垫付', summary: '覆盖物业欠费与物品交割问题', text: '符合条款的物业、水电燃气等欠费由链家按约垫付。签确认物业交割清单后，合同约定物品未收到且原业主拒不返还或补充的，也可按约垫付。', limit: '物品交割最高垫付 2 万元' }
 ];
 
-const storageKeys = { checks: 'renheng-checks', steps: 'renheng-steps', theme: 'renheng-theme', comments: 'renheng-comments' };
+const storageKeys = { checks: 'renheng-checks', steps: 'renheng-steps', theme: 'renheng-theme', comments: 'renheng-comments', custom: 'renheng-custom-checks' };
 const readJSON = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; }
 };
 let checks = readJSON(storageKeys.checks, {});
 let completedSteps = readJSON(storageKeys.steps, []);
-let comments = readJSON(storageKeys.comments, []);
+let comments = readJSON(storageKeys.comments, []).map(comment => comment.author === '\u4e2d\u4ecb' ? { ...comment, author: '链家经纪人' } : comment);
+let customItems = readJSON(storageKeys.custom, []);
 let currentStep = 0;
 let signingFilter = 'all';
 let benefitFilter = 'all';
@@ -184,6 +185,93 @@ function countDone(groups) {
   return { done: items.filter(([id]) => checks[id]).length, total: items.length };
 }
 
+function saveCustomItems() {
+  localStorage.setItem(storageKeys.custom, JSON.stringify(customItems));
+}
+
+function renderCustomItems() {
+  const list = document.getElementById('custom-check-list');
+  list.innerHTML = '';
+  if (!customItems.length) {
+    const empty = document.createElement('p');
+    empty.className = 'custom-empty';
+    empty.textContent = '还没有自定义事项。可以在上方添加垃圾处理器、智能家居、设备运行或任何临时确认项。';
+    list.appendChild(empty);
+  } else {
+    customItems.forEach(item => {
+      const label = document.createElement('label');
+      label.className = 'custom-check-item';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = item.done;
+      input.setAttribute('aria-label', item.title);
+      input.addEventListener('change', () => {
+        item.done = input.checked;
+        saveCustomItems();
+        renderCustomItems();
+      });
+      const text = document.createElement('span');
+      text.className = 'check-text';
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      text.appendChild(title);
+      if (item.note) {
+        const note = document.createElement('small');
+        note.textContent = item.note;
+        text.appendChild(note);
+      }
+      const remove = document.createElement('button');
+      remove.className = 'custom-delete';
+      remove.type = 'button';
+      remove.textContent = '删除';
+      remove.setAttribute('aria-label', `删除${item.title}`);
+      remove.addEventListener('click', event => {
+        event.preventDefault();
+        customItems = customItems.filter(candidate => candidate.id !== item.id);
+        saveCustomItems();
+        renderCustomItems();
+        showToast('自定义检查事项已删除');
+      });
+      label.append(input, text, remove);
+      list.appendChild(label);
+    });
+  }
+  const done = customItems.filter(item => item.done).length;
+  document.getElementById('custom-count').textContent = `${done} / ${customItems.length}`;
+  updateCollabOutput();
+}
+
+function setupCustomChecks() {
+  document.getElementById('custom-check-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const titleField = document.getElementById('custom-check-title');
+    const noteField = document.getElementById('custom-check-note');
+    const error = document.getElementById('custom-check-error');
+    const title = titleField.value.trim();
+    const note = noteField.value.trim();
+    if (!title) {
+      error.textContent = '请先填写检查事项，例如“验收垃圾处理器是否可用”。';
+      error.hidden = false;
+      titleField.focus();
+      return;
+    }
+    const duplicate = customItems.some(item => item.title === title && item.note === note);
+    if (duplicate) {
+      error.textContent = '这项检查已经在清单中，可以直接勾选或编辑原事项。';
+      error.hidden = false;
+      titleField.focus();
+      return;
+    }
+    error.hidden = true;
+    customItems.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, note, done: false });
+    saveCustomItems();
+    titleField.value = '';
+    noteField.value = '';
+    renderCustomItems();
+    showToast('自定义检查事项已添加');
+  });
+}
+
 function encodeSync(data) {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let binary = '';
@@ -200,6 +288,7 @@ function decodeSync(text) {
 function updateCollabOutput() {
   const signing = countDone(signingGroups);
   const inspection = countDone(inspectionGroups);
+  const customDone = customItems.filter(item => item.done).length;
   const current = steps.find(step => !completedSteps.includes(step.id));
   const openItems = signingGroups.flatMap(group => group.items).filter(([id]) => !checks[id]).slice(0, 8);
   const lines = [
@@ -209,6 +298,7 @@ function updateCollabOutput() {
     `交易流程：${completedSteps.length} / ${steps.length}`,
     `签约检查：${signing.done} / ${signing.total}`,
     `验房检查：${inspection.done} / ${inspection.total}`,
+    `自定义检查：${customDone} / ${customItems.length}`,
     '',
     '待确认事项：'
   ];
@@ -219,14 +309,18 @@ function updateCollabOutput() {
   } else {
     lines.push('- 签约检查已全部完成');
   }
+  if (customItems.length) {
+    lines.push('', '自定义检查事项：');
+    customItems.forEach(item => lines.push(`- [${item.done ? '已完成' : '待检查'}] ${item.title}${item.note ? `：${item.note}` : ''}`));
+  }
   lines.push('', `双方留言（${comments.length} 条）：`);
   if (comments.length) {
     comments.forEach(comment => lines.push(`[${comment.time}] ${comment.author}：${comment.text}`));
   } else {
-    lines.push('暂无留言，请中介补充遗漏环节、材料或约定。');
+    lines.push('暂无留言，请链家经纪人补充遗漏环节、材料或约定。');
   }
   document.getElementById('collab-summary').value = lines.join('\n');
-  document.getElementById('sync-code').value = encodeSync({ version: 1, checks, completedSteps, comments });
+  document.getElementById('sync-code').value = encodeSync({ version: 1, checks, completedSteps, comments, customItems });
 }
 
 function renderComments() {
@@ -235,7 +329,7 @@ function renderComments() {
   if (!comments.length) {
     const empty = document.createElement('p');
     empty.className = 'comment-empty';
-    empty.textContent = '暂无留言。中介可在上方补充遗漏环节、材料变化或双方约定。';
+    empty.textContent = '暂无留言。链家经纪人可在上方补充遗漏环节、材料变化或双方约定。';
     list.appendChild(empty);
   } else {
     comments.forEach(comment => {
@@ -330,22 +424,38 @@ function setupCollab() {
       completedSteps = [...new Set([...completedSteps, ...incoming.completedSteps.filter(id => validStepIds.has(id))])];
       const knownComments = new Set(comments.map(comment => `${comment.author}\n${comment.text}`));
       incoming.comments.forEach(comment => {
-        const valid = comment && ['中介', '买方', '卖方'].includes(comment.author) && typeof comment.text === 'string' && comment.text.trim() && typeof comment.time === 'string';
+        const valid = comment && ['链家经纪人', '买方', '卖方'].includes(comment.author) && typeof comment.text === 'string' && comment.text.trim() && typeof comment.time === 'string';
         const key = valid ? `${comment.author}\n${comment.text}` : '';
         if (valid && !knownComments.has(key)) {
           comments.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, author: comment.author, text: comment.text.trim().slice(0, 500), time: comment.time });
           knownComments.add(key);
         }
       });
+      if (Array.isArray(incoming.customItems)) {
+        incoming.customItems.forEach(item => {
+          const valid = item && typeof item.title === 'string' && item.title.trim() && typeof item.note === 'string' && typeof item.done === 'boolean';
+          if (!valid) return;
+          const title = item.title.trim().slice(0, 120);
+          const note = item.note.trim().slice(0, 240);
+          const existing = customItems.find(candidate => candidate.title === title && candidate.note === note);
+          if (existing) {
+            existing.done = existing.done || item.done;
+          } else {
+            customItems.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, note, done: item.done });
+          }
+        });
+      }
       localStorage.setItem(storageKeys.checks, JSON.stringify(checks));
       localStorage.setItem(storageKeys.steps, JSON.stringify(completedSteps));
       localStorage.setItem(storageKeys.comments, JSON.stringify(comments));
+      saveCustomItems();
       error.hidden = true;
       document.getElementById('import-code').value = '';
       updateChecklistViews();
       renderStepNav();
       renderStepDetail();
       renderComments();
+      renderCustomItems();
       showToast('对方的勾选和留言已合并');
     } catch (_) {
       error.textContent = '同步码无法识别。请确认复制了对方生成的完整同步码，而不是沟通纪要正文。';
@@ -564,8 +674,11 @@ function setupReset() {
     if (!window.confirm('确定清空所有签约、验房和流程勾选吗？此操作只影响本机保存的进度。')) return;
     checks = {};
     completedSteps = [];
+    customItems = customItems.map(item => ({ ...item, done: false }));
     localStorage.removeItem(storageKeys.checks);
     localStorage.removeItem(storageKeys.steps);
+    saveCustomItems();
+    renderCustomItems();
     updateChecklistViews();
     renderStepNav();
     renderStepDetail();
@@ -595,6 +708,8 @@ renderStepDetail();
 updateChecklistViews();
 renderBenefits();
 renderComments();
+renderCustomItems();
+setupCustomChecks();
 setupCollab();
 setupTheme();
 setupNavigation();

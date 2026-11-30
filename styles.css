@@ -283,6 +283,27 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .toast { position: fixed; right: 24px; bottom: 24px; z-index: 30; max-width: min(380px, calc(100% - 48px)); padding: 12px 18px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--text); color: var(--page); box-shadow: var(--shadow); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
 .toast.is-visible { opacity: 1; transform: translateY(0); }
 
+.custom-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 40px; align-items: start; }
+.custom-example { padding-top: 8px; }
+.custom-example h3 { max-width: 420px; }
+.custom-example p { max-width: 440px; margin-top: 16px; color: var(--muted); }
+.custom-workspace { min-width: 0; }
+.custom-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.custom-form-grid .field-label { margin-top: 0; }
+.custom-form-grid input { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface); color: var(--text); }
+.custom-form-grid input:focus { border-color: var(--accent); }
+.custom-form-grid input::placeholder { color: var(--subtle); }
+#custom-check-form .button { margin-top: 18px; }
+.custom-check-list { display: grid; gap: 12px; margin-top: 24px; }
+.custom-check-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: start; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-input); background: var(--surface); }
+.custom-check-item input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); }
+.custom-check-item .check-text strong { display: block; }
+.custom-check-item .check-text small { display: block; margin-top: 3px; color: var(--muted); }
+.custom-check-item:has(input:checked) .check-text { color: var(--subtle); text-decoration: line-through; }
+.custom-delete { padding: 2px 0; border: 0; background: transparent; color: var(--muted); font-size: .78rem; }
+.custom-delete:hover { color: var(--accent-strong); }
+.custom-empty { padding: 20px; border: 1px dashed var(--border-strong); border-radius: var(--radius-input); color: var(--muted); }
+
 .collaboration-section { padding-bottom: 112px; background: var(--surface); }
 .collaboration-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
 .comment-panel, .sync-panel, .import-panel { padding: 32px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--page); }
@@ -340,7 +361,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   .deal-strip { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
   .deal-strip > div:nth-child(2) { border-right: 0; }
   .deal-strip > div:nth-child(3) { padding-left: 0; }
-  .journey-layout, .checklist-layout, .funds-layout, .inspection-layout, .final-section, .collaboration-layout { grid-template-columns: 1fr; }
+  .journey-layout, .checklist-layout, .funds-layout, .inspection-layout, .final-section, .collaboration-layout, .custom-layout { grid-template-columns: 1fr; }
   .step-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
   .step-button { flex: 0 0 220px; scroll-snap-align: start; }
   .step-button:hover { transform: none; }
@@ -376,7 +397,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   .side-figure img { height: 250px; min-height: 0; }
   .checklist-toolbar, .benefit-toolbar { align-items: flex-start; flex-direction: column; }
   .allocation-panel, .loan-panel { padding: 24px 20px; }
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid, .custom-form-grid { grid-template-columns: 1fr; }
   .loan-results { grid-template-columns: 1fr; }
   .benefit-grid { grid-template-columns: 1fr; }
   .inspection-figure img { height: 280px; }
@@ -405,7 +426,9 @@ button:disabled { cursor: not-allowed; opacity: .45; }
     --border: #c5cec7;
   }
   body { background: #ffffff; color: #17231d; font-size: 11pt; }
-  .site-header, .hero, .deal-strip, #journey, #funds, #benefits, .site-footer, .toast, .filter-group, .text-button, .button, .side-figure img, .inspection-figure, #comment-form, .sync-panel, .import-panel { display: none !important; }
+  .site-header, .hero, .deal-strip, #journey, #funds, #benefits, .site-footer, .toast, .filter-group, .text-button, .button, .side-figure img, .inspection-figure, #comment-form, .sync-panel, .import-panel, #custom-check-form, .custom-delete { display: none !important; }
+  .custom-layout { display: block; }
+  .custom-example { margin-bottom: 18px; }
   .collaboration-layout { display: block; }
   .comment-panel { padding: 16px; border: 1px solid var(--border); }
   .container { width: 100%; }
