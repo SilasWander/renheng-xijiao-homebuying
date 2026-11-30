@@ -97,7 +97,7 @@ const signingGroups = [
   {
     title: '验房与退出',
     items: [
-      ['sign-exit-1', '免费验房项目、机构与正式报告已确认', '明确是否覆盖渗漏、泡水、暗管、地暖与电气'],
+      ['sign-exit-1', '验房项目、机构与正式报告已确认', '明确是否覆盖渗漏、泡水、暗管、地暖与电气'],
       ['sign-exit-2', '重大瑕疵时定金与佣金退还机制已写明', '覆盖泡水、结构及重大隐蔽工程问题'],
       ['sign-exit-3', '卖方历史瑕疵披露已写入补充协议', '包括泡水、渗漏、火灾、结构拆改与主管道维修'],
       ['sign-exit-4', '签约后不得新增租赁、抵押或居住权', '房屋与设备保持签约时状态']
@@ -585,7 +585,7 @@ function setupFilters() {
 }
 
 function setupPrinting() {
-  ['print-page', 'print-final'].forEach(id => document.getElementById(id).addEventListener('click', () => window.print()));
+  ['print-page'].forEach(id => document.getElementById(id).addEventListener('click', () => window.print()));
   let openDetails = [];
   window.addEventListener('beforeprint', () => {
     openDetails = [...document.querySelectorAll('details[open]')];
