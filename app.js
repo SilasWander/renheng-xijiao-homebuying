@@ -272,19 +272,6 @@ function setupCustomChecks() {
   });
 }
 
-function encodeSync(data) {
-  const bytes = new TextEncoder().encode(JSON.stringify(data));
-  let binary = '';
-  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary);
-}
-
-function decodeSync(text) {
-  const binary = atob(text.trim());
-  const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-  return JSON.parse(new TextDecoder().decode(bytes));
-}
-
 function updateCollabOutput() {
   const signing = countDone(signingGroups);
   const inspection = countDone(inspectionGroups);
@@ -320,7 +307,6 @@ function updateCollabOutput() {
     lines.push('暂无留言，请链家经纪人补充遗漏环节、材料或约定。');
   }
   document.getElementById('collab-summary').value = lines.join('\n');
-  document.getElementById('sync-code').value = encodeSync({ version: 1, checks, completedSteps, comments, customItems });
 }
 
 function renderComments() {
@@ -367,7 +353,7 @@ async function copyText(id) {
   const field = document.getElementById(id);
   try {
     await navigator.clipboard.writeText(field.value);
-    showToast(id === 'sync-code' ? '同步码已复制，请私下发给对方' : '沟通纪要已复制');
+    showToast('沟通纪要已复制，直接发给对方即可');
   } catch (_) {
     field.focus();
     field.select();
@@ -403,64 +389,6 @@ function setupCollab() {
   });
   document.querySelectorAll('[data-copy-target]').forEach(button => {
     button.addEventListener('click', () => copyText(button.dataset.copyTarget));
-  });
-  document.getElementById('import-sync').addEventListener('click', () => {
-    const error = document.getElementById('sync-error');
-    const input = document.getElementById('import-code').value.trim();
-    if (!input) {
-      error.textContent = '请先粘贴对方发来的同步码。';
-      error.hidden = false;
-      return;
-    }
-    try {
-      const incoming = decodeSync(input);
-      if (!incoming || incoming.version !== 1 || typeof incoming.checks !== 'object' || !Array.isArray(incoming.completedSteps) || !Array.isArray(incoming.comments)) {
-        throw new Error('invalid format');
-      }
-      Object.entries(incoming.checks).forEach(([id, value]) => {
-        if (typeof value === 'boolean') checks[id] = value;
-      });
-      const validStepIds = new Set(steps.map(step => step.id));
-      completedSteps = [...new Set([...completedSteps, ...incoming.completedSteps.filter(id => validStepIds.has(id))])];
-      const knownComments = new Set(comments.map(comment => `${comment.author}\n${comment.text}`));
-      incoming.comments.forEach(comment => {
-        const valid = comment && ['链家经纪人', '买方', '卖方'].includes(comment.author) && typeof comment.text === 'string' && comment.text.trim() && typeof comment.time === 'string';
-        const key = valid ? `${comment.author}\n${comment.text}` : '';
-        if (valid && !knownComments.has(key)) {
-          comments.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, author: comment.author, text: comment.text.trim().slice(0, 500), time: comment.time });
-          knownComments.add(key);
-        }
-      });
-      if (Array.isArray(incoming.customItems)) {
-        incoming.customItems.forEach(item => {
-          const valid = item && typeof item.title === 'string' && item.title.trim() && typeof item.note === 'string' && typeof item.done === 'boolean';
-          if (!valid) return;
-          const title = item.title.trim().slice(0, 120);
-          const note = item.note.trim().slice(0, 240);
-          const existing = customItems.find(candidate => candidate.title === title && candidate.note === note);
-          if (existing) {
-            existing.done = existing.done || item.done;
-          } else {
-            customItems.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, note, done: item.done });
-          }
-        });
-      }
-      localStorage.setItem(storageKeys.checks, JSON.stringify(checks));
-      localStorage.setItem(storageKeys.steps, JSON.stringify(completedSteps));
-      localStorage.setItem(storageKeys.comments, JSON.stringify(comments));
-      saveCustomItems();
-      error.hidden = true;
-      document.getElementById('import-code').value = '';
-      updateChecklistViews();
-      renderStepNav();
-      renderStepDetail();
-      renderComments();
-      renderCustomItems();
-      showToast('对方的勾选和留言已合并');
-    } catch (_) {
-      error.textContent = '同步码无法识别。请确认复制了对方生成的完整同步码，而不是沟通纪要正文。';
-      error.hidden = false;
-    }
   });
 }
 

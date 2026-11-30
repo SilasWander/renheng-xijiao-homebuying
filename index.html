@@ -194,7 +194,7 @@
     <section class="section container custom-section" id="custom-checks" aria-labelledby="custom-title">
       <div class="section-heading reveal">
         <h2 id="custom-title">自定义检查，想到就补上</h2>
-        <p>把临时想到的设备、材料或确认事项加进来，同样支持勾选、删除、纪要和同步码。</p>
+        <p>把临时想到的设备、材料或确认事项加进来，同样支持勾选、删除和沟通纪要。</p>
       </div>
       <div class="custom-layout reveal">
         <div class="custom-example">
@@ -228,7 +228,7 @@
       <div class="container">
         <div class="section-heading reveal">
           <h2 id="collaboration-title">与链家经纪人同步，不留口头遗漏</h2>
-          <p>链家经纪人可勾选并留言。生成纪要或同步码后私下发回，页面不会自动上传任何内容。</p>
+          <p>双方各自勾选和留言，点一次复制纪要，直接微信发给对方。</p>
         </div>
         <div class="collaboration-layout reveal">
           <div class="comment-panel">
@@ -249,25 +249,12 @@
             <div class="comment-list" id="comments-list" aria-live="polite"></div>
           </div>
           <div class="sync-panel">
-            <h3>发给对方的沟通结果</h3>
-            <label class="field-label" for="collab-summary">沟通纪要</label>
-            <textarea id="collab-summary" rows="9" readonly aria-label="自动生成的沟通纪要"></textarea>
-            <button class="button button-secondary copy-button" type="button" data-copy-target="collab-summary">复制纪要</button>
-            <label class="field-label" for="sync-code">本机同步码</label>
-            <textarea id="sync-code" rows="4" readonly aria-label="包含清单和留言的同步码"></textarea>
-            <button class="button button-secondary copy-button" type="button" data-copy-target="sync-code">复制同步码</button>
-            <p class="field-help">纪要用于阅读，同步码用于把对方的勾选和留言导入自己的页面。请通过微信等私下渠道发送。</p>
+            <h3>复制这段，直接发给对方</h3>
+            <label class="field-label" for="collab-summary">沟通纪要预览</label>
+            <textarea id="collab-summary" rows="12" readonly aria-label="自动生成的沟通纪要"></textarea>
+            <button class="button copy-button" type="button" data-copy-target="collab-summary">复制沟通纪要</button>
+            <p class="field-help">无需注册，无需导入。对方修改后，也复制纪要发回来即可。</p>
           </div>
-        </div>
-        <div class="import-panel reveal">
-          <div>
-            <h3>导入对方的更新</h3>
-            <p>粘贴对方发来的同步码，将勾选和留言合并到当前页面。现有内容不会被直接覆盖，重复留言会自动去重。</p>
-          </div>
-          <label class="field-label" for="import-code">对方同步码</label>
-          <textarea id="import-code" rows="4" placeholder="粘贴同步码"></textarea>
-          <p class="form-error" id="sync-error" role="alert" hidden></p>
-          <button class="button" id="import-sync" type="button">导入并合并</button>
         </div>
       </div>
     </section>
